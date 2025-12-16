@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Matriz de priorización de problemas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+      integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #030305;
+        --surface: #101015;
+        --surface-alt: #18191f;
+        --accent: #ff6f3c;
+        --accent-2: #f8ac4b;
+        --text: #f8f6f2;
+        --muted: #b7b8c6;
+        --shadow: rgba(0, 0, 0, 0.65);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: radial-gradient(circle at 20% 20%, #26252d 0%, #08080c 60%, #030305 100%);
+        color: var(--text);
+        padding: 40px 20px 80px;
+      }
+
+      header {
+        max-width: 960px;
+        margin: 0 auto 40px;
+        text-align: center;
+      }
+
+      header p {
+        color: var(--muted);
+        margin: 12px auto 0;
+        max-width: 720px;
+        line-height: 1.5;
+      }
+
+      .highlight {
+        color: var(--accent);
+      }
+
+      .hero-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: rgba(255, 111, 60, 0.18);
+        color: var(--accent-2);
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+
+      .tab-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+        max-width: 1100px;
+        margin: 0 auto;
+      }
+
+      .tab-card {
+        background: linear-gradient(145deg, rgba(24, 24, 30, 0.95), rgba(6, 6, 9, 0.95));
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 18px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        cursor: pointer;
+        transition: transform 0.2s ease, border 0.2s ease, box-shadow 0.2s ease;
+        text-align: left;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .tab-card::after {
+        content: '\f105';
+        font-family: 'Font Awesome 6 Free';
+        font-weight: 900;
+        position: absolute;
+        right: 20px;
+        top: 18px;
+        color: var(--accent-2);
+        opacity: 0.4;
+      }
+
+      .tab-card:hover {
+        transform: translateY(-4px) scale(1.01);
+        border-color: rgba(255, 111, 60, 0.8);
+        box-shadow: 0 30px 50px var(--shadow);
+      }
+
+      .tab-card i {
+        font-size: 1.7rem;
+        color: var(--accent);
+      }
+
+      .tab-card h3 {
+        margin: 0;
+        font-size: 1.2rem;
+      }
+
+      .tab-card p {
+        margin: 0;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(3, 3, 8, 0.85);
+        backdrop-filter: blur(12px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.2s ease;
+        z-index: 10;
+      }
+
+      .overlay.visible {
+        visibility: visible;
+        opacity: 1;
+      }
+
+      .tab-window {
+        background: var(--surface);
+        border-radius: 24px;
+        width: min(100%, 900px);
+        max-height: 90vh;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 40px 80px rgba(0, 0, 0, 0.55);
+      }
+
+      .window-header {
+        padding: 24px clamp(24px, 5vw, 40px);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .window-header nav {
+        flex: 1;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .window-header button {
+        border: none;
+        border-radius: 999px;
+        padding: 8px 16px;
+        cursor: pointer;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+
+      .window-header button.active {
+        background: linear-gradient(120deg, var(--accent), var(--accent-2));
+        color: #1b1b1f;
+      }
+
+      .tab-window .close {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        background: transparent;
+        color: var(--text);
+        font-size: 1.2rem;
+      }
+
+      .window-body {
+        padding: 24px clamp(24px, 5vw, 40px) 32px;
+        overflow-y: auto;
+      }
+
+      .panel {
+        display: none;
+        animation: fadeIn 0.25s ease;
+      }
+
+      .panel.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      h2 {
+        margin-top: 0;
+        font-size: clamp(1.5rem, 3vw, 1.9rem);
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 20px;
+      }
+
+      .card {
+        background: var(--surface-alt);
+        border-radius: 18px;
+        padding: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .card h4 {
+        margin: 0 0 8px;
+        font-size: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--accent);
+      }
+
+      .card ul {
+        margin: 8px 0 0 20px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .card p {
+        margin: 6px 0 0;
+        color: var(--muted);
+        line-height: 1.6;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 16px;
+        font-size: 0.95rem;
+      }
+
+      table th,
+      table td {
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        padding: 12px;
+        text-align: left;
+      }
+
+      table thead {
+        background: rgba(255, 111, 60, 0.15);
+      }
+
+      a {
+        color: var(--accent-2);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      @media (max-width: 720px) {
+        .window-header {
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        .window-header nav {
+          width: 100%;
+        }
+        .tab-window {
+          max-height: none;
+          height: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="hero-chip"><i class="fa-solid fa-layer-group"></i> Herramienta estratégica</div>
+      <h1><span class="highlight">Matriz de priorización</span> de problemas</h1>
+      <p>
+        Explora de manera interactiva los conceptos clave, usos y pasos para aplicar la matriz de
+        priorización como herramienta de decisión colectiva enfocada en mejorar el aprendizaje integral.
+      </p>
+    </header>
+
+    <section class="tab-grid" aria-label="Secciones disponibles">
+      <button class="tab-card" data-panel="que-es">
+        <i class="fa-solid fa-cube"></i>
+        <h3>¿Qué es?</h3>
+        <p>
+          Comprende la lógica de la matriz y cómo los criterios ayudan a escoger el problema prioritario.
+        </p>
+      </button>
+      <button class="tab-card" data-panel="para-que-sirve">
+        <i class="fa-solid fa-bullseye"></i>
+        <h3>¿Para qué sirve?</h3>
+        <p>
+          Identifica cuándo aplicar la matriz para clasificar problemas y decidir con evidencia.
+        </p>
+      </button>
+      <button class="tab-card" data-panel="como-aplicarla">
+        <i class="fa-solid fa-puzzle-piece"></i>
+        <h3>¿Cómo aplicarla?</h3>
+        <p>
+          Revisa materiales, logística y pasos guiados para activar la conversación de priorización.
+        </p>
+      </button>
+      <button class="tab-card" data-panel="criterios">
+        <i class="fa-solid fa-sliders"></i>
+        <h3>Criterios</h3>
+        <p>
+          Accede a las definiciones y ponderaciones que dan estructura a la matriz y usa los ejemplos.
+        </p>
+      </button>
+      <button class="tab-card" data-panel="priorizar">
+        <i class="fa-solid fa-ranking-star"></i>
+        <h3>¿Cuál priorizar?</h3>
+        <p>
+          Conoce las condiciones que debe cumplir el problema seleccionado y qué hacer después.
+        </p>
+      </button>
+      <button class="tab-card" data-panel="referencias">
+        <i class="fa-solid fa-book-open"></i>
+        <h3>Referencias</h3>
+        <p>
+          Consulta el recurso original de la Agencia de Calidad para ampliar tus evidencias y guías.
+        </p>
+      </button>
+    </section>
+
+    <div class="overlay" role="dialog" aria-modal="true" aria-label="Información de la matriz">
+      <div class="tab-window">
+        <div class="window-header">
+          <nav class="tab-nav" aria-label="Navegación en ventana">
+            <button data-panel="que-es" class="active">¿Qué es?</button>
+            <button data-panel="para-que-sirve">¿Para qué sirve?</button>
+            <button data-panel="como-aplicarla">¿Cómo aplicarla?</button>
+            <button data-panel="criterios">Criterios</button>
+            <button data-panel="priorizar">¿Cuál priorizar?</button>
+            <button data-panel="referencias">Referencias</button>
+          </nav>
+          <button class="close" aria-label="Cerrar ventana">&times;</button>
+        </div>
+        <div class="window-body">
+          <article class="panel active" id="que-es">
+            <h2>¿Qué es la matriz de priorización?</h2>
+            <p>
+              Es una herramienta que organiza, dentro de una tabla, los criterios necesarios para comparar problemas
+              y escoger cuál abordar primero. Facilita la conversación entre equipos al hacer explícitos los factores
+              de decisión y permitir una valoración compartida.
+            </p>
+            <div class="content-grid" style="margin-top: 24px;">
+              <div class="card">
+                <h4>Estructura</h4>
+                <p>
+                  Tabla con filas para cada problema y columnas para criterios acordados. Cada cruce recibe una
+                  ponderación que refleja la situación actual del problema.
+                </p>
+              </div>
+              <div class="card">
+                <h4>Propósito didáctico</h4>
+                <p>
+                  Generar una conversación informada sobre cuál obstáculo tiene mayor peso respecto al objetivo común:
+                  por ejemplo, mejorar el aprendizaje integral de los estudiantes.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel" id="para-que-sirve">
+            <h2>¿Para qué sirve?</h2>
+            <p>
+              Permite tomar decisiones y clasificar problemas con base en la ponderación de opciones y criterios
+              previamente definidos. Ideal cuando existen múltiples obstáculos y se necesita un orden claro para intervenir.
+            </p>
+            <div class="content-grid" style="margin-top: 24px;">
+              <div class="card">
+                <h4>Decisiones transparentes</h4>
+                <p>
+                  Todos los participantes ven los criterios, las evidencias y las puntuaciones, lo que fortalece la
+                  legitimidad de la decisión final.
+                </p>
+              </div>
+              <div class="card">
+                <h4>Enfoque en el aprendizaje</h4>
+                <p>
+                  Al relacionar cada problema con el logro del objetivo declarado, se mantiene el foco en los impactos
+                  reales sobre los estudiantes y la comunidad.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel" id="como-aplicarla">
+            <h2>¿Cómo aplicarla paso a paso?</h2>
+            <div class="content-grid">
+              <div class="card">
+                <h4>Materiales</h4>
+                <ul>
+                  <li>Pliego con la matriz dibujada, pizarra o pantalla (puede hacerse en computador).</li>
+                  <li>Lápices u otro medio para registrar la valoración.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>Logística</h4>
+                <p>Número de participantes: 1 a 8 personas.</p>
+                <p>Tiempo estimado: 15 a 30 minutos.</p>
+              </div>
+            </div>
+            <div class="content-grid" style="margin-top: 20px;">
+              <div class="card">
+                <h4>Paso 1. Enfocar</h4>
+                <p>
+                  Recordar el objetivo que guía el análisis. Ejemplo: “Mejorar el aprendizaje integral de los estudiantes”.
+                </p>
+              </div>
+              <div class="card">
+                <h4>Paso 2. Listar problemas</h4>
+                <p>
+                  Definir qué problemas interfieren con el objetivo. Puedes basarte en información externa (como el
+                  Diagnóstico Integral de Aprendizajes) e interna del equipo.
+                </p>
+              </div>
+              <div class="card">
+                <h4>Paso 3. Acordar criterios</h4>
+                <p>
+                  Pregúntense: “¿Qué es importante que cada problema cumpla?”. Socialicen las definiciones y ponderaciones
+                  hasta que todos las comprendan.
+                </p>
+              </div>
+              <div class="card">
+                <h4>Paso 4. Valorar y consensuar</h4>
+                <p>
+                  Completar la tabla de forma individual o colectiva. Si se hace en plenaria, el facilitador guía la
+                  discusión hasta llegar a un consenso para cada ponderación.
+                </p>
+              </div>
+            </div>
+          </article>
+
+          <article class="panel" id="criterios">
+            <h2>Criterios y ponderaciones</h2>
+            <p>
+              Define colectivamente cómo se medirá cada problema. Estas dimensiones entregan el marco para calificar de
+              forma consistente en la matriz.
+            </p>
+            <div class="content-grid" style="margin-top: 16px;">
+              <div class="card">
+                <h4>Magnitud</h4>
+                <p>¿Cuántos estudiantes son afectados por el problema?</p>
+                <p><strong>Ponderaciones:</strong> Menos de 50 % · Hasta 100 %.</p>
+              </div>
+              <div class="card">
+                <h4>Gravedad</h4>
+                <p>
+                  ¿Cuánto daño ocasiona al aprendizaje integral de los estudiantes?
+                </p>
+                <p><strong>Ponderaciones:</strong> Nada grave · Medianamente grave · Grave · Muy grave.</p>
+              </div>
+              <div class="card">
+                <h4>Capacidad</h4>
+                <p>
+                  ¿Qué posibilidad de solución tenemos en el corto plazo?
+                </p>
+                <p><strong>Ponderaciones:</strong> Nula · Baja · Mediana · Alta · Muy alta.</p>
+              </div>
+              <div class="card">
+                <h4>Beneficio</h4>
+                <p>
+                  ¿Cuánto beneficia al aprendizaje integral de los estudiantes resolver el problema?
+                </p>
+                <p><strong>Ponderaciones:</strong> Nulo · Bajo · Medio · Alto · Muy alto.</p>
+              </div>
+            </div>
+            <div style="margin-top: 28px;">
+              <h3>Matriz modelo</h3>
+              <table>
+                <thead>
+                  <tr>
+                    <th>Problemas</th>
+                    <th>Magnitud</th>
+                    <th>Gravedad</th>
+                    <th>Capacidad</th>
+                    <th>Beneficio</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Problema A</td>
+                    <td>Menos de 50 %</td>
+                    <td>Medianamente grave</td>
+                    <td>Mediana</td>
+                    <td>Medio</td>
+                  </tr>
+                  <tr>
+                    <td>Problema B</td>
+                    <td>Hasta 100 %</td>
+                    <td>Muy grave</td>
+                    <td>Alta</td>
+                    <td>Alto</td>
+                  </tr>
+                  <tr>
+                    <td>Problema C</td>
+                    <td>Menos de 50 %</td>
+                    <td>Grave</td>
+                    <td>Baja</td>
+                    <td>Medio</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+
+          <article class="panel" id="priorizar">
+            <h2>¿Cuál problema se prioriza?</h2>
+            <p>
+              Selecciona aquel que cumpla con la mayor cantidad de condiciones favorables:
+            </p>
+            <ul>
+              <li>Afecta al mayor número posible de estudiantes (idealmente cercano al 100&nbsp;%).</li>
+              <li>Se considera grave o muy grave por su impacto en el aprendizaje integral.</li>
+              <li>Se puede resolver en el corto plazo con una capacidad alta o muy alta.</li>
+              <li>Genera un beneficio alto o muy alto una vez abordado.</li>
+            </ul>
+            <div class="card" style="margin-top: 20px;">
+              <h4>¿Y después?</h4>
+              <p>
+                Documenta el problema priorizado, las evidencias que respaldan la decisión y las acciones inmediatas para
+                resolverlo. Así la matriz se convierte en un puente entre el diagnóstico y la planificación de mejoras.
+              </p>
+            </div>
+          </article>
+
+          <article class="panel" id="referencias">
+            <h2>Referencias y recursos</h2>
+            <p>
+              Consulta el material oficial que inspira esta síntesis para profundizar en orientaciones, ejemplos y
+              plantillas descargables.
+            </p>
+            <div class="card" style="margin-top: 20px;">
+              <h4>Recurso principal</h4>
+              <p>
+                <a href="https://diagnosticointegral.agenciaeducacion.cl" target="_blank" rel="noreferrer">
+                  diagnosticointegral.agenciaeducacion.cl
+                </a>
+              </p>
+              <p>
+                Allí encontrarás la matriz completa, documentos complementarios y otros instrumentos del
+                Diagnóstico Integral de Aprendizajes para tu establecimiento.
+              </p>
+            </div>
+            <div class="content-grid" style="margin-top: 20px;">
+              <div class="card">
+                <h4>Ideas Clave</h4>
+                <ul>
+                  <li>Descarga fichas imprimibles de cada herramienta.</li>
+                  <li>Revisa cápsulas de aplicación y videos tutoriales.</li>
+                  <li>Explora diagnósticos previos para nutrir la discusión.</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h4>Tips de uso</h4>
+                <p>
+                  Guarda tus propias ponderaciones y reflexiones; así podrás actualizar la priorización a medida que
+                  cambian los contextos y seguir respaldando decisiones con evidencias.
+                </p>
+              </div>
+            </div>
+            <p style="margin-top: 24px; font-size: 0.8rem; color: var(--muted); text-align: right;">
+              Recurso adaptado por Josue Salvador · Explora más en
+              <a href="https://github.com/josuerodriguezs-star" target="_blank" rel="noreferrer">github.com/josuerodriguezs-star</a>
+            </p>
+          </article>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const overlay = document.querySelector('.overlay');
+      const tabNavButtons = document.querySelectorAll('.tab-nav button');
+      const launchButtons = document.querySelectorAll('.tab-card');
+      const panels = document.querySelectorAll('.panel');
+      const closeButton = document.querySelector('.close');
+
+      const openPanel = (id) => {
+        panels.forEach((panel) => {
+          panel.classList.toggle('active', panel.id === id);
+        });
+        tabNavButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.panel === id);
+        });
+        overlay.classList.add('visible');
+      };
+
+      const closeOverlay = () => {
+        overlay.classList.remove('visible');
+      };
+
+      launchButtons.forEach((btn) => {
+        btn.addEventListener('click', () => openPanel(btn.dataset.panel));
+      });
+
+      tabNavButtons.forEach((btn) => {
+        btn.addEventListener('click', () => openPanel(btn.dataset.panel));
+      });
+
+      closeButton.addEventListener('click', closeOverlay);
+      overlay.addEventListener('click', (event) => {
+        if (event.target === overlay) {
+          closeOverlay();
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') {
+          closeOverlay();
+        }
+      });
+    </script>
+  </body>
+</html>
